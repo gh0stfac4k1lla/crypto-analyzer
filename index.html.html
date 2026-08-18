@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoAnalyzer Pro - Бесплатный анализ криптовалют</title>
+    
+    <!-- SEO оптимизация -->
+    <meta name="description" content="Бесплатный анализ криптовалют с AI рекомендациями. Технический анализ BTC, ETH, SOL и других криптовалют в реальном времени.">
+    <meta name="keywords" content="криптовалюта, анализ, биткоин, эфириум, торговля, инвестиции, crypto, bitcoin, ethereum">
+    <meta name="author" content="CryptoAnalyzer Pro">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph для соцсетей -->
+    <meta property="og:title" content="CryptoAnalyzer Pro - Бесплатный анализ криптовалют">
+    <meta property="og:description" content="AI анализ криптовалют в реальном времени. Технические индикаторы, сигналы и рекомендации.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://yourusername.github.io/crypto-analyzer/">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CryptoAnalyzer Pro">
+    <meta name="twitter:description" content="Бесплатный AI анализ криптовалют">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --bg: #000000;
+            --surface: #111111;
+            --surface-light: #1a1a1a;
+            --border: #333333;
+            --text: #ffffff;
+            --text-secondary: #888888;
+            --accent: #ffffff;
+            --success: #00ff00;
+            --danger: #ff0000;
+            --warning: #ffff00;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        
+        .logo span {
+            color: var(--text-secondary);
+        }
+        
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            font-size: 0.85em;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            color: var(--text-secondary);
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 280px 1fr 380px;
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+        }
+        
+        .crypto-list-panel {
+            background: var(--surface);
+            padding: 0;
+        }
+        
+        .panel-header {
+            background: var(--surface-light);
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+        
+        .crypto-list {
+            max-height: 700px;
+            overflow-y: auto;
+        }
+        
+        .crypto-item {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .crypto-item:hover {
+            background: var(--surface-light);
+        }
+        
+        .crypto-item.active {
+            background: #222;
+            border-left: 3px solid var(--accent);
+        }
+        
+        .crypto-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        
+        .crypto-symbol {
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+        
+        .crypto-name {
+            font-size: 0.75em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+        
+        .crypto-price-info {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        
+        .crypto-price {
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+        
+        .crypto-price.up {
+            color: var(--success);
+        }
+        
+        .crypto-price.down {
+            color: var(--danger);
+        }
+        
+        .crypto-change {
+            font-size: 0.75em;
+        }
+        
+        .crypto-change.positive {
+            color: var(--success);
+        }
+        
+        .crypto-change.negative {
+            color: var(--danger);
+        }
+        
+        .chart-panel {
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chart-toolbar {
+            background: var(--surface-light);
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chart-title {
+            font-size: 0.9em;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        
+        .timeframe-buttons {
+            display: flex;
+            gap: 1px;
+        }
+        
+        .timeframe-btn {
+            padding: 6px 12px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.75em;
+            font-family: 'Courier New', monospace;
+            transition: all 0.2s;
+        }
+        
+        .timeframe-btn:hover {
+            background: var(--surface);
+            color: var(--text);
+        }
+        
+        .timeframe-btn.active {
+            background: var(--text);
+            color: var(--bg);
+            border-color: var(--text);
+        }
+        
+        .chart-container {
+            flex: 1;
+            padding: 15px;
+            position: relative;
+            min-height: 400px;
+        }
+        
+        .analysis-panel {
+            background: var(--surface);
+        }
+        
+        .price-display {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+        
+        .price-label {
+            font-size: 0.75em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .current-price {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+            transition: color 0.3s;
+        }
+        
+        .current-price.up {
+            color: var(--success);
+        }
+        
+        .current-price.down {
+            color: var(--danger);
+        }
+        
+        .price-change {
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        
+        .price-change.positive {
+            color: var(--success);
+        }
+        
+        .price-change.negative {
+            color: var(--danger);
+        }
+        
+        .indicators-section {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section-title {
+            font-size: 0.75em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        
+        .indicators-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .indicator-item {
+            background: var(--surface-light);
+            padding: 10px;
+            border: 1px solid var(--border);
+        }
+        
+        .indicator-label {
+            font-size: 0.7em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .indicator-value {
+            font-size: 1em;
+            font-weight: bold;
+        }
+        
+        .signals-section {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .signal {
+            padding: 10px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            font-size: 0.8em;
+            background: var(--surface-light);
+        }
+        
+        .signal.buy {
+            border-left: 3px solid var(--success);
+        }
+        
+        .signal.sell {
+            border-left: 3px solid var(--danger);
+        }
+        
+        .signal.hold {
+            border-left: 3px solid var(--warning);
+        }
+        
+        .assistant-section {
+            padding: 20px;
+            background: var(--surface);
+        }
+        
+        .assistant-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .assistant-icon {
+            font-size: 1.5em;
+        }
+        
+        .assistant-title {
+            font-weight: bold;
+            letter-spacing: 1px;
+            font-size: 0.9em;
+        }
+        
+        .recommendation-box {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .recommendation-action {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 10px 0;
+            letter-spacing: 2px;
+        }
+        
+        .action-buy { color: var(--success); }
+        .action-sell { color: var(--danger); }
+        .action-hold { color: var(--warning); }
+        
+        .confidence-section {
+            margin: 15px 0;
+        }
+        
+        .confidence-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75em;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        
+        .confidence-bar {
+            height: 4px;
+            background: var(--border);
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: var(--text);
+            transition: width 0.5s;
+        }
+        
+        .recommendation-details {
+            margin-top: 15px;
+            padding: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 0.8em;
+            line-height: 1.6;
+        }
+        
+        .chat-section {
+            margin-top: 15px;
+        }
+        
+        .chat-messages {
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        
+        .chat-message {
+            padding: 8px;
+            margin-bottom: 5px;
+            font-size: 0.75em;
+            border: 1px solid var(--border);
+        }
+        
+        .chat-message.assistant {
+            background: var(--surface-light);
+        }
+        
+        .chat-message.user {
+            background: #222;
+            text-align: right;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 8px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+        }
+        
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--text);
+        }
+        
+        .chat-input button {
+            padding: 8px 15px;
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .chat-input button:hover {
+            background: var(--text-secondary);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+        
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            .crypto-list {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-top">
+                <div class="logo">
+                    CRYPTO<span>_ANALYZER</span>
+                </div>
+                <div class="status-bar">
+                    <div class="status-item">
+                        <span class="status-dot"></span>
+                        LIVE
+                    </div>
+                    <div class="status-item">
+                        BINANCE API
+                    </div>
+                    <div class="status-item" id="currentTime">
+                        --:--:--
+                    </div>
+                </div>
+            </div>
+            <div class="header-info">
+                <span>БЕСПЛАТНЫЙ АНАЛИЗ КРИПТОВАЛЮТ С AI</span>
+                <span>АВТООБНОВЛЕНИЕ: 10 SEC</span>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="crypto-list-panel">
+                <div class="panel-header">
+                    ТОП КРИПТОВАЛЮТ
+                </div>
+                <div class="crypto-list" id="cryptoList"></div>
+            </div>
+            
+            <div class="chart-panel">
+                <div class="chart-toolbar">
+                    <div class="chart-title" id="chartTitle">BTC/USDT</div>
+                    <div class="timeframe-buttons">
+                        <button class="timeframe-btn active" data-timeframe="1h" onclick="setTimeframe('1h')">1H</button>
+                        <button class="timeframe-btn" data-timeframe="4h" onclick="setTimeframe('4h')">4H</button>
+                        <button class="timeframe-btn" data-timeframe="1d" onclick="setTimeframe('1d')">1D</button>
+                        <button class="timeframe-btn" data-timeframe="1w" onclick="setTimeframe('1w')">1W</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="analysis-panel">
+                <div class="price-display" id="priceDisplay">
+                    <div class="price-label">ТЕКУЩАЯ ЦЕНА</div>
+                    <div class="current-price">$0.00</div>
+                    <div class="price-change">0.00%</div>
+                </div>
+                
+                <div class="indicators-section">
+                    <div class="section-title">ТЕХНИЧЕСКИЕ ИНДИКАТОРЫ</div>
+                    <div class="indicators-grid" id="indicatorsGrid"></div>
+                </div>
+                
+                <div class="signals-section">
+                    <div class="section-title">СИГНАЛЫ</div>
+                    <div id="signalsList"></div>
+                </div>
+                
+                <div class="assistant-section">
+                    <div class="assistant-header">
+                        <span class="assistant-icon">[AI]</span>
+                        <span class="assistant-title">АНАЛИТИЧЕСКИЙ АССИСТЕНТ</span>
+                    </div>
+                    
+                    <div class="recommendation-box" id="recommendationBox">
+                        <div class="recommendation-action">АНАЛИЗ...</div>
+                    </div>
+                    
+                    <div class="confidence-section">
+                        <div class="confidence-label">
+                            <span>УВЕРЕННОСТЬ</span>
+                            <span id="confidenceValue">0%</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendation-details" id="recommendationDetails">
+                        Ожидание данных...
+                    </div>
+                    
+                    <div class="chat-section">
+                        <div class="chat-messages" id="chatMessages"></div>
+                        <div class="chat-input">
+                            <input type="text" id="chatInput" placeholder="ЗАПРОС К АССИСТЕНТУ..." 
+                                   onkeypress="if(event.key === 'Enter') askAssistant()">
+                            <button onclick="askAssistant()">ОТПРАВИТЬ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // [Вставьте весь JavaScript код из предыдущей версии]
+        let priceChart = null;
+        let currentSymbol = 'BTCUSDT';
+        let currentTimeframe = '1h';
+        let lastAnalysis = null;
+        let previousPrices = {};
+        let autoUpdateInterval = null;
+        
+        const topCryptos = [
+            { symbol: 'BTCUSDT', name: 'Bitcoin' },
+            { symbol: 'ETHUSDT', name: 'Ethereum' },
+            { symbol: 'BNBUSDT', name: 'BNB' },
+            { symbol: 'SOLUSDT', name: 'Solana' },
+            { symbol: 'XRPUSDT', name: 'XRP' },
+            { symbol: 'ADAUSDT', name: 'Cardano' },
+            { symbol: 'DOGEUSDT', name: 'Dogecoin' },
+            { symbol: 'AVAXUSDT', name: 'Avalanche' },
+            { symbol: 'DOTUSDT', name: 'Polkadot' },
+            { symbol: 'MATICUSDT', name: 'Polygon' },
+            { symbol: 'LINKUSDT', name: 'Chainlink' },
+            { symbol: 'UNIUSDT', name: 'Uniswap' },
+            { symbol: 'ATOMUSDT', name: 'Cosmos' },
+            { symbol: 'LTCUSDT', name: 'Litecoin' },
+            { symbol: 'BCHUSDT', name: 'Bitcoin Cash' }
+        ];
+        
+        window.onload = function() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            loadCryptoList();
+            analyzeCrypto('BTCUSDT');
+            startAutoUpdate();
+        };
+        
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = 
+                now.toTimeString().split(' ')[0];
+        }
+        
+        function startAutoUpdate() {
+            if (autoUpdateInterval) {
+                clearInterval(autoUpdateInterval);
+            }
+            
+            autoUpdateInterval = setInterval(() => {
+                loadCryptoList();
+                if (currentSymbol) {
+                    analyzeCrypto(currentSymbol);
+                }
+            }, 10000);
+        }
+        
+        async function loadCryptoList() {
+            try {
+                const symbols = topCryptos.map(c => `"${c.symbol}"`).join(',');
+                const response = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=[${symbols}]`);
+                const data = await response.json();
+                
+                const listHtml = data.map(crypto => {
+                    const symbol = crypto.symbol.replace('USDT', '');
+                    const isActive = crypto.symbol === currentSymbol;
+                    const currentPrice = parseFloat(crypto.lastPrice);
+                    
+                    let priceClass = '';
+                    if (previousPrices[crypto.symbol]) {
+                        if (currentPrice > previousPrices[crypto.symbol]) {
+                            priceClass = 'up';
+                        } else if (currentPrice < previousPrices[crypto.symbol]) {
+                            priceClass = 'down';
+                        }
+                    }
+                    previousPrices[crypto.symbol] = currentPrice;
+                    
+                    return `
+                        <div class="crypto-item ${isActive ? 'active' : ''}" 
+                             onclick="selectCrypto('${crypto.symbol}')">
+                            <div class="crypto-info">
+                                <div class="crypto-symbol">${symbol}/USDT</div>
+                                <div class="crypto-name">${getCryptoName(symbol)}</div>
+                            </div>
+                            <div class="crypto-price-info">
+                                <div class="crypto-price ${priceClass}">$${currentPrice.toFixed(2)}</div>
+                                <div class="crypto-change ${parseFloat(crypto.priceChangePercent) >= 0 ? 'positive' : 'negative'}">
+                                    ${parseFloat(crypto.priceChangePercent) >= 0 ? '+' : ''}${parseFloat(crypto.priceChangePercent).toFixed(2)}%
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                document.getElementById('cryptoList').innerHTML = listHtml;
+            } catch (error) {
+                console.error('Ошибка загрузки списка:', error);
+            }
+        }
+        
+        function selectCrypto(symbol) {
+            currentSymbol = symbol;
+            
+            document.querySelectorAll('.crypto-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.crypto-item').classList.add('active');
+            
+            analyzeCrypto(symbol);
+        }
+        
+        function setTimeframe(timeframe) {
+            currentTimeframe = timeframe;
+            
+            document.querySelectorAll('.timeframe-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-timeframe="${timeframe}"]`).classList.add('active');
+            
+            analyzeCrypto(currentSymbol);
+        }
+        
+        async function analyzeCrypto(symbol) {
+            try {
+                const response = await fetch(
+                    `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${currentTimeframe}&limit=100`
+                );
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка получения данных');
+                }
+                
+                const data = await response.json();
+                
+                const candles = data.map(item => ({
+                    time: new Date(item[0]),
+                    open: parseFloat(item[1]),
+                    high: parseFloat(item[2]),
+                    low: parseFloat(item[3]),
+                    close: parseFloat(item[4]),
+                    volume: parseFloat(item[5])
+                }));
+                
+                const prices = candles.map(c => c.close);
+                const volumes = candles.map(c => c.volume);
+                const highs = candles.map(c => c.high);
+                const lows = candles.map(c => c.low);
+                
+                const sma20 = calculateSMA(prices, 20);
+                const sma50 = calculateSMA(prices, 50);
+                const rsi = calculateRSI(prices, 14);
+                const bollinger = calculateBollingerBands(prices, 20, 2);
+                const atr = calculateATR(highs, lows, prices, 14);
+                
+                const currentPrice = prices[prices.length - 1];
+                const priceChange = ((currentPrice - prices[0]) / prices[0]) * 100;
+                
+                let priceDirection = '';
+                if (lastAnalysis && lastAnalysis.symbol === symbol.replace('USDT', '')) {
+                    if (currentPrice > lastAnalysis.currentPrice) {
+                        priceDirection = 'up';
+                    } else if (currentPrice < lastAnalysis.currentPrice) {
+                        priceDirection = 'down';
+                    }
+                }
+                
+                lastAnalysis = {
+                    symbol: symbol.replace('USDT', ''),
+                    currentPrice: currentPrice,
+                    priceChange: priceChange,
+                    sma20: sma20[sma20.length - 1],
+                    sma50: sma50[sma50.length - 1],
+                    rsi: rsi[rsi.length - 1],
+                    bollingerUpper: bollinger.upper[bollinger.upper.length - 1],
+                    bollingerLower: bollinger.lower[bollinger.lower.length - 1],
+                    bollingerMiddle: bollinger.middle[bollinger.middle.length - 1],
+                    atr: atr[atr.length - 1],
+                    volumeRatio: volumes[volumes.length - 1] / calculateSMA(volumes, 20)[volumes.length - 1]
+                };
+                
+                const signals = generateSignals(lastAnalysis);
+                
+                updatePriceDisplay(lastAnalysis, priceDirection);
+                updateIndicators(lastAnalysis);
+                updateSignals(signals);
+                updateAssistantRecommendation(lastAnalysis, signals);
+                updateChart(candles);
+                
+                document.getElementById('chartTitle').textContent = 
+                    `${symbol.replace('USDT', '')}/USDT`;
+                
+            } catch (error) {
+                console.error('Ошибка анализа:', error);
+            }
+        }
+        
+        function updatePriceDisplay(analysis, priceDirection) {
+            const priceElement = document.querySelector('.current-price');
+            priceElement.textContent = `$${analysis.currentPrice.toFixed(2)}`;
+            priceElement.className = `current-price ${priceDirection}`;
+            
+            const changeElement = document.querySelector('.price-change');
+            changeElement.textContent = `${analysis.priceChange >= 0 ? '+' : ''}${analysis.priceChange.toFixed(2)}%`;
+            changeElement.className = `price-change ${analysis.priceChange >= 0 ? 'positive' : 'negative'}`;
+        }
+        
+        function updateIndicators(analysis) {
+            const indicatorsHtml = `
+                <div class="indicator-item">
+                    <div class="indicator-label">RSI</div>
+                    <div class="indicator-value">${analysis.rsi.toFixed(2)}</div>
+                </div>
+                <div class="indicator-item">
+                    <div class="indicator-label">SMA 20</div>
+                    <div class="indicator-value">$${analysis.sma20.toFixed(2)}</div>
+                </div>
+                <div class="indicator-item">
+                    <div class="indicator-label">SMA 50</div>
+                    <div class="indicator-value">$${analysis.sma50.toFixed(2)}</div>
+                </div>
+                <div class="indicator-item">
+                    <div class="indicator-label">ATR</div>
+                    <div class="indicator-value">${analysis.atr.toFixed(2)}</div>
+                </div>
+                <div class="indicator-item">
+                    <div class="indicator-label">BB UPPER</div>
+                    <div class="indicator-value">$${analysis.bollingerUpper.toFixed(2)}</div>
+                </div>
+                <div class="indicator-item">
+                    <div class="indicator-label">BB LOWER</div>
+                    <div class="indicator-value">$${analysis.bollingerLower.toFixed(2)}</div>
+                </div>
+            `;
+            
+            document.getElementById('indicatorsGrid').innerHTML = indicatorsHtml;
+        }
+        
+        function updateSignals(signals) {
+            const signalsHtml = signals.map(signal => 
+                `<div class="signal ${signal.type}">${signal.text}</div>`
+            ).join('');
+            
+            document.getElementById('signalsList').innerHTML = signalsHtml;
+        }
+        
+        function generateSignals(analysis) {
+            const signals = [];
+            
+            if (analysis.rsi < 30) {
+                signals.push({type: 'buy', text: '[BUY] RSI перепроданность'});
+            } else if (analysis.rsi > 70) {
+                signals.push({type: 'sell', text: '[SELL] RSI перекупленность'});
+            }
+            
+            if (analysis.sma20 > analysis.sma50) {
+                signals.push({type: 'buy', text: '[BUY] SMA20 > SMA50'});
+            } else {
+                signals.push({type: 'sell', text: '[SELL] SMA20 < SMA50'});
+            }
+            
+            if (analysis.currentPrice < analysis.bollingerLower) {
+                signals.push({type: 'buy', text: '[BUY] Цена ниже BB Lower'});
+            } else if (analysis.currentPrice > analysis.bollingerUpper) {
+                signals.push({type: 'sell', text: '[SELL] Цена выше BB Upper'});
+            }
+            
+            if (signals.length === 0) {
+                signals.push({type: 'hold', text: '[HOLD] Нет явных сигналов'});
+            }
+            
+            return signals;
+        }
+        
+        function updateAssistantRecommendation(analysis, signals) {
+            const buySignals = signals.filter(s => s.type === 'buy').length;
+            const sellSignals = signals.filter(s => s.type === 'sell').length;
+            
+            let action, actionClass, confidence;
+            
+            if (buySignals > sellSignals) {
+                action = 'ПОКУПАТЬ';
+                actionClass = 'action-buy';
+                confidence = Math.min(60 + buySignals * 15, 95);
+            } else if (sellSignals > buySignals) {
+                action = 'ПРОДАВАТЬ';
+                actionClass = 'action-sell';
+                confidence = Math.min(60 + sellSignals * 15, 95);
+            } else {
+                action = 'ДЕРЖАТЬ';
+                actionClass = 'action-hold';
+                confidence = 50;
+            }
+            
+            const recommendationAction = document.querySelector('.recommendation-action');
+            recommendationAction.textContent = action;
+            recommendationAction.className = `recommendation-action ${actionClass}`;
+            
+            document.getElementById('confidenceValue').textContent = `${confidence}%`;
+            document.getElementById('confidenceFill').style.width = `${confidence}%`;
+            
+            let detailsText = '';
+            if (action === 'ПОКУПАТЬ') {
+                detailsText = `Вход: $${analysis.currentPrice.toFixed(2)} | Цель: $${(analysis.currentPrice * 1.05).toFixed(2)} | Стоп: $${(analysis.currentPrice * 0.97).toFixed(2)}`;
+            } else if (action === 'ПРОДАВАТЬ') {
+                detailsText = `Закрытие: $${analysis.currentPrice.toFixed(2)} | Частичная фиксация: 50%`;
+            } else {
+                detailsText = `Удержание позиции | Стоп-лосс: -5%`;
+            }
+            
+            document.getElementById('recommendationDetails').textContent = detailsText;
+        }
+        
+        function askAssistant() {
+            const input = document.getElementById('chatInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            addChatMessage('user', question);
+            
+            const answer = generateAnswer(question);
+            setTimeout(() => {
+                addChatMessage('assistant', answer);
+            }, 500);
+            
+            input.value = '';
+        }
+        
+        function generateAnswer(question) {
+            if (!lastAnalysis) {
+                return 'Выберите криптовалюту для анализа';
+            }
+            
+            const q = question.toLowerCase();
+            const a = lastAnalysis;
+            
+            if (q.includes('купить') || q.includes('buy')) {
+                return `${a.rsi < 40 ? 'Возможна точка входа.' : 'Покупка рискованна.'} RSI=${a.rsi.toFixed(2)}`;
+            }
+            
+            if (q.includes('продать') || q.includes('sell')) {
+                return `${a.rsi > 60 ? 'Возможна точка выхода.' : 'Продажа преждевременна.'} RSI=${a.rsi.toFixed(2)}`;
+            }
+            
+            if (q.includes('тренд') || q.includes('trend')) {
+                return `Тренд: ${a.sma20 > a.sma50 ? 'восходящий' : 'нисходящий'}`;
+            }
+            
+            return `Цена ${a.symbol}: $${a.currentPrice.toFixed(2)}`;
+        }
+        
+        function addChatMessage(type, text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${type}`;
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function updateChart(candles) {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            
+            if (priceChart) {
+                priceChart.destroy();
+            }
+            
+            priceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: candles.map(c => c.time.toLocaleDateString()),
+                    datasets: [{
+                        label: 'Цена',
+                        data: candles.map(c => c.close),
+                        borderColor: '#ffffff',
+                        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                        borderWidth: 1.5,
+                        fill: true,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { 
+                                color: '#888888',
+                                font: { family: 'Courier New' }
+                            },
+                            grid: { color: 'rgba(51, 51, 51, 0.5)' }
+                        },
+                        x: {
+                            ticks: { 
+                                color: '#888888',
+                                maxTicksLimit: 10,
+                                font: { family: 'Courier New' }
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function getCryptoName(symbol) {
+            const crypto = topCryptos.find(c => c.symbol === symbol + 'USDT');
+            return crypto ? crypto.name : symbol;
+        }
+        
+        function calculateSMA(data, period) {
+            const sma = [];
+            for (let i = 0; i < data.length; i++) {
+                if (i < period - 1) {
+                    sma.push(NaN);
+                } else {
+                    const sum = data.slice(i - period + 1, i + 1).reduce((a, b) => a + b, 0);
+                    sma.push(sum / period);
+                }
+            }
+            return sma;
+        }
+        
+        function calculateRSI(data, period) {
+            const rsi = [];
+            let gains = 0, losses = 0;
+            
+            for (let i = 1; i <= period; i++) {
+                const diff = data[i] - data[i - 1];
+                if (diff >= 0) gains += diff;
+                else losses -= diff;
+            }
+            
+            let avgGain = gains / period;
+            let avgLoss = losses / period;
+            
+            for (let i = 0; i < period; i++) rsi.push(NaN);
+            rsi.push(100 - (100 / (1 + avgGain / avgLoss)));
+            
+            for (let i = period + 1; i < data.length; i++) {
+                const diff = data[i] - data[i - 1];
+                const gain = diff > 0 ? diff : 0;
+                const loss = diff < 0 ? -diff : 0;
+                avgGain = ((avgGain * (period - 1)) + gain) / period;
+                avgLoss = ((avgLoss * (period - 1)) + loss) / period;
+                rsi.push(100 - (100 / (1 + avgGain / avgLoss)));
+            }
+            return rsi;
+        }
+        
+        function calculateBollingerBands(data, period, stdDev) {
+            const middle = calculateSMA(data, period);
+            const upper = [];
+            const lower = [];
+            
+            for (let i = 0; i < data.length; i++) {
+                if (i < period - 1) {
+                    upper.push(NaN);
+                    lower.push(NaN);
+                } else {
+                    const slice = data.slice(i - period + 1, i + 1);
+                    const mean = slice.reduce((a, b) => a + b, 0) / period;
+                    const variance = slice.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / period;
+                    const std = Math.sqrt(variance);
+                    
+                    upper.push(middle[i] + stdDev * std);
+                    lower.push(middle[i] - stdDev * std);
+                }
+            }
+            
+            return { upper, middle, lower };
+        }
+        
+        function calculateATR(highs, lows, closes, period) {
+            const atr = [];
+            const trueRanges = [];
+            
+            trueRanges.push(highs[0] - lows[0]);
+            
+            for (let i = 1; i < closes.length; i++) {
+                const tr = Math.max(
+                    highs[i] - lows[i],
+                    Math.abs(highs[i] - closes[i - 1]),
+                    Math.abs(lows[i] - closes[i - 1])
+                );
+                trueRanges.push(tr);
+            }
+            
+            for (let i = 0; i < period - 1; i++) {
+                atr.push(NaN);
+            }
+            
+            let sum = trueRanges.slice(0, period).reduce((a, b) => a + b, 0);
+            atr.push(sum / period);
+            
+            for (let i = period; i < trueRanges.length; i++) {
+                atr.push((atr[atr.length - 1] * (period - 1) + trueRanges[i]) / period);
+            }
+            
+            return atr;
+        }
+    </script>
+</body>
+</html>
